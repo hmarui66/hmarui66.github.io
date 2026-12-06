@@ -24,7 +24,7 @@ https://book.mynavi.jp/ec/products/detail/id=153264
 
 「存在だけは知っていて、詳細は分かってなかったこと」は、全文検索、pgvector、時系列データ、地理空間データなど。特に全文検索が拡張無しの組み込み機能でかなりサポートされていることは印象的だった。
 
-「全く知らなかったこと」は、章や節レベルではあまり無かったが、例えば GIN や GiST の構造や全文検索のための組み込みのトークン化&正規化処理、時系列データのためのテーブル設計(基本 PK いらないとか)、組み込みの幾何データ型とそれらを使った演算、psql で接続した際の NOTIFY メッセージの表示タイミングなど。
+「全く知らなかったこと」は、章や節レベルではあまり無かったが、例えば GIN や GiST の詳細な構造や全文検索のための組み込みのトークン化&正規化処理、時系列データのためのテーブル設計(基本 PK いらないとか)、組み込みの幾何データ型とそれらを使った演算、psql で接続した際の NOTIFY メッセージの表示タイミングなど。
 …書き上げてみると、知らなかったこと結構多かった。
 
 軽く目を通して個々のユースケースや技術要素へのインデックスを頭の中に作るだけでも、AI やチームメイトとやり取りする知識的な土台となりそうと感じた。
@@ -179,7 +179,7 @@ PostgreSQL は B-link Tree だけど、さすがにそれは書かれていな�
 
 jsonb についてのインデックスについては、以前 [PostgreSQL の jsonb におけるインデックス](https://hmarui66.github.io/posts/postgresql-jsonb-index/) という記事を書いたことを思い出した。
 
-以下は自分用のメモ。
+以下は自分用のメモ(書籍に書かれていないこと含む)
 
 - json 型と jsonb 型の演算子・関数
   - 存在確認演算子 `?` は jsonb 型専用
@@ -205,6 +205,10 @@ jsonb についてのインデックスについては、以前 [PostgreSQL の 
 
 PostgreSQL 組み込みの機能でトークン化、正規化しつつ全文検索検索を実現する方法を解説。なんとなく拡張前提の話だと思っていたので、組み込みでサポートされていることに驚いた。
 
+また、GIN や GiST の Generalized な性質が様々な処理を支える基盤になっているなと感じた。GiST についての資料も見つけたので、深掘りしたい。
+
+以下、メモ。
+
 - PostgreSQL 組み込みでトークン化、正規化の仕組みあるのか
   - →正規化処理が更新され、インデックスの再構築が必要になるケースもあるとのこと
 - tsvectorのtsはtext search?
@@ -214,7 +218,7 @@ PostgreSQL 組み込みの機能でトークン化、正規化しつつ全文検
   - https://internals-for-interns.com/posts/postgres-indexes
   - https://int18.pgsql.cc/en/26-gist
   - https://habr.com/en/companies/postgrespro/articles/444742/
-- GiSTを使った全文検索用インデックスの要素って、文章要約 Bag of Words 的だなーと思ってチャッピーとやりとりしていたら、ハッシュ取って OR を取るので bloom filter と同じ確率的データ構造になるよ、と言われてなるほどとなった
+- GiSTを使った全文検索用インデックスの要素って、文章要約的、Bag of Words 的だなーと思って(Binary BoW の方が近い)チャッピーとやりとりしていたら、ハッシュ取って OR を取るので bloom filter と同じ確率的データ構造になるよ、と言われてなるほどとなった
 - GiST の Generalized な性質によって、拡張が処理を効率よく扱えるのだなと感じた
 
 ## 7章 Postgres の拡張機能
@@ -245,6 +249,10 @@ Anthropic は自社の埋め込みモデルを提供していない、pgai 拡�
 
 ## 9 時系列データのための Postgres
 
+Postgres における時系列データの基本的な扱い(テーブル設計、パーティション活用含む)と、TimescaleDB の解説。パーティションの運用を作り込むの大変そうだな…と思っていたので TimescaleDB の利便性を感じた。ただ、Aurora などでは使えないので、個別に DB 立てるとなると TimescaleDB ではなく、時系列データの扱いに特化した DB を選びたくなるかも…とも思った。
+
+以下メモ。
+
 - テーブル定義にPKが無い
   - 以下の記事が参考になった
     - https://aws.amazon.com/jp/blogs/database/designing-high-performance-time-series-data-tables-on-amazon-rds-for-postgresql
@@ -259,6 +267,12 @@ Anthropic は自社の埋め込みモデルを提供していない、pgai 拡�
 
 流し気味に読んだ。
 PostGIS使わなくても組み込みで幾何データ型と専用の演算があるのを初めて知った。
+
+- ここでも(ここでこそ？)活きてくる GiST！
+- 結合条件に使える関数(例: ST_DWithin)便利
+  - インデックスをどう張れば良いかは習熟必要そうだと感じ
+    - 書籍にも参考リンクあったが、以下も良さそう
+    - https://postgis.net/workshops/postgis-intro/indexing.html
 
 ## 11 メッセージキューとしての Postgres
 
