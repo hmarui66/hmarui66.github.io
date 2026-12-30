@@ -6,9 +6,26 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description?: string;
+  image?: string;
+  type?: 'website' | 'article';
 }
 
-const { title, description = 'Personal blog by hmarui66' } = Astro.props;
+const {
+  title,
+  description = 'Personal blog by hmarui66',
+  image,
+  type = 'website',
+} = Astro.props;
+
+const siteName = "hmarui66's blog";
+// Posts can set an `image` in frontmatter (e.g. /images/posts/...);
+// otherwise the author's GitHub avatar is used as the default OGP image.
+const defaultImage = 'https://avatars.githubusercontent.com/u/1667010?v=4';
+const ogImage = image
+  ? new URL(image, Astro.site).toString()
+  : defaultImage;
+const twitterCard = image ? 'summary_large_image' : 'summary';
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
 ---
 
 <!DOCTYPE html>
@@ -17,6 +34,18 @@ const { title, description = 'Personal blog by hmarui66' } = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content={twitterCard} />
+    <meta name="twitter:site" content="@hmarui66" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     <title>{title}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script is:inline>

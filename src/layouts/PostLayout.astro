@@ -5,10 +5,11 @@ interface Props {
   title: string;
   date: Date;
   description?: string;
+  image?: string;
   tags?: string[];
 }
 
-const { title, date, description, tags } = Astro.props;
+const { title, date, description, image, tags } = Astro.props;
 const formattedDate = new Date(date).toLocaleDateString('ja-JP', {
   year: 'numeric',
   month: 'long',
@@ -20,7 +21,7 @@ const tweetText = encodeURIComponent(title);
 const tweetUrl = `https://x.com/intent/tweet?text=${tweetText}&url=${encodeURIComponent(postUrl)}`;
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} image={image} type="article">
   <article class="post">
     <header class="post-header">
       <h1>{title}</h1>
